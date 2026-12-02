@@ -9,15 +9,15 @@ var h=class{withFields(t){let n=Object.keys(this).map(s=>s in t?t[s]:this[s]);re
 // that step: kick 1, snare 2, hi-hat 4, tom 8, crash 16, floor tom 32, ride 64,
 // open hi-hat 128. So 5 is kick + hi-hat, and 0 is a rest.
 fn draw(shape_slider: Int) -> List(Path) {
-  let song = shape_slider / 34
-  let notes = tab(song)
-  list.flatten([kit(), play(notes, 0, song, list.length(notes))])
+  let beat = shape_slider / 34
+  let notes = tab(beat)
+  list.flatten([kit(), play(notes, 0, beat, list.length(notes))])
 }
 
 // \u2500\u2500 The beats (edit the numbers to write your own) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
-fn tab(song: Int) -> List(Int) {
-  case song {
+fn tab(beat: Int) -> List(Int) {
+  case beat {
     0 -> steady_rock()
     1 -> driving_ride()
     _ -> long_build()
@@ -54,33 +54,33 @@ fn long_build() -> List(Int) {
 // Every hit flashes its drum. Each beat adds its own touch: beat 1 writes
 // itself onto a piano roll along the bottom, and beat 2 blooms a halo around
 // each drum.
-fn hit(song: Int, voice: Int, step: Int, total: Int) -> List(Path) {
-  case song {
+fn hit(beat: Int, voice: Int, step: Int, total: Int) -> List(Path) {
+  case beat {
     1 -> [flash(voice, step), roll_mark(voice, step, total)]
     2 -> [flash(voice, step), halo(voice, step)]
     _ -> [flash(voice, step)]
   }
 }
 
-// \u2500\u2500 Playing a song \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// \u2500\u2500 Playing a beat \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
-fn play(notes: List(Int), step: Int, song: Int, total: Int) -> List(Path) {
+fn play(notes: List(Int), step: Int, beat: Int, total: Int) -> List(Path) {
   case notes {
     [] -> []
     [n, ..rest] ->
       list.append(
-        step_paths(n, step, song, total),
-        play(rest, step + 1, song, total),
+        step_paths(n, step, beat, total),
+        play(rest, step + 1, beat, total),
       )
   }
 }
 
 // The paths for every drum that hits on this step.
-fn step_paths(n: Int, step: Int, song: Int, total: Int) -> List(Path) {
+fn step_paths(n: Int, step: Int, beat: Int, total: Int) -> List(Path) {
   list.flatten(
     list.map([0, 1, 2, 3, 4, 5, 6, 7], fn(voice) {
       case { n / power(voice) } % 2 == 1 {
-        True -> hit(song, voice, step, total)
+        True -> hit(beat, voice, step, total)
         False -> []
       }
     }),
